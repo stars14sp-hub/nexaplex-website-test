@@ -55,13 +55,13 @@ const servicePackages = [
   },
   {
     eyebrow: 'Ongoing Support',
-    title: 'Microsoft 365 Optimization & Support',
+    title: 'Monthly Microsoft 365 Support',
     tiers: [
       { name: 'Essentials', price: '$750/month', hours: 'Up to 5 hours per month' },
       { name: 'Plus', price: '$1,250/month', hours: 'Up to 10 hours per month' },
     ],
     description:
-      'Monthly support for teams that need a Microsoft 365 consultant for routine administration and upkeep without a full-time hire.',
+      'Get ongoing help with Microsoft 365, SharePoint updates, permissions, and existing workflows.',
     features: [
       'Routine Microsoft 365 and SharePoint administration',
       'Small SharePoint updates and permissions changes',
