@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AmbientWave from '../components/AmbientWave';
 import PackageGuide from '../components/PackageGuide';
 
+const BOOKING_URL = "https://outlook.office.com/bookwithme/user/476d6b0ef7b1437393a63c08dd37e97f@nexaplexwebhub.com/meetingtype/gvU-45cccEux3i7eDDbA_g2?anonymous&ismsaljsauthenabled&ep=mLinkFromTile";
+const TEST_PREVIEW = true;
 const SERVICES = {
   'employee-portal': { label: 'SharePoint intranet or employee portal', packageName: 'Employee Portal Launch', price: 'Projects start at $8,500.' },
   'workflow-automation': { label: 'Power Automate workflows', packageName: 'Workflow Automation Starter', price: 'Projects start at $2,500.' },
@@ -34,14 +36,36 @@ function Intake({ packageId }: { packageId: Service | '' }) {
   const [timing, setTiming] = useState<Timing | ''>('');
   const [budget, setBudget] = useState<Budget | ''>('');
   const [result, setResult] = useState<ReturnType<typeof nextStep> | null>(null);
+  const [phase, setPhase] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [contact, setContact] = useState({ name: '', email: '', company: '' });
+  const inFlight = useRef(false);
   const selected = service ? SERVICES[service] : null;
   const preselected = packageId && service === packageId;
   function sample(kind: 'ready' | 'planning' | 'support') {
+    setContact({ name: 'Taylor Example', email: 'taylor@example.com', company: 'Sample Company' });
     setService(kind === 'support' ? 'microsoft-365-support' : packageId || 'employee-portal');
     setSize(kind === 'support' ? '20–99' : '100–499');
     setTiming(kind === 'planning' ? 'exploring' : 'soon');
     setBudget(kind === 'planning' ? 'unknown' : 'fits');
     setResult(null);
+  }
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (inFlight.current || phase === 'sent' || !service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
+    const fields = new FormData(e.currentTarget);
+    inFlight.current = true;
+    setPhase('sending');
+    setResult(null);
+    const followup = nextStep(service, timing, budget);
+    try {
+      // The test site deliberately does not send form data.
+      setResult(followup);
+      setPhase('sent');
+    } catch {
+      setPhase('error');
+    } finally {
+      inFlight.current = false;
+    }
   }
   return (
     <div className="relative pt-32 pb-24 bg-slate-50">
@@ -65,7 +89,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
         )}
 
         {/* Main Content Row */}
-        <div className="flex flex-col lg:flex-row gap-12 mb-14">
+        <div className="flex flex-col items-start lg:flex-row gap-12 mb-14">
           <div className="flex-1">
             <h1 className="text-5xl font-bold text-slate-900 mb-8 tracking-tight leading-[1.1]">
               Let's Build Something <span className="signature-text-gradient">Significant.</span>
@@ -218,16 +242,29 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </div>
           </div>
 
-        <div className="min-w-0 flex-1 self-stretch overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="w-full min-w-0 flex-1 self-start overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <section aria-labelledby="project-details" className="px-5 pt-5 pb-5 sm:px-8 sm:pt-8 sm:pb-6">
             <h2 id="project-details" className="scroll-mt-28 text-2xl font-bold text-slate-900">Project Inquiry Form</h2>
-            <p className="mt-2 text-sm text-slate-600">Test preview. The buttons below fill in sample answers. Nothing is sent, saved, or booked.</p>
-            <div className="mb-6 mt-3 flex flex-wrap gap-2">
+            <p className="mt-2 text-sm text-slate-600">{TEST_PREVIEW ? 'Test preview. These buttons fill in sample answers. Nothing is sent or booked.' : 'A few details will help me recommend the right next step for your team.'}</p>
+            {TEST_PREVIEW && phase !== 'sent' && <div className="mb-6 mt-3 flex flex-wrap gap-2">
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('ready')}>Ready to start</button>
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('planning')}>Still planning</button>
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('support')}>Monthly support</button>
-            </div>
-            <form onSubmit={(e) => { e.preventDefault(); if (service && timing && budget && size) setResult(nextStep(service, timing, budget)); }}>
+            </div>}
+            {phase !== 'sent' && <form onSubmit={submit} className="mt-5">
+              <fieldset disabled={phase === 'sending'} className="min-w-0">
+              <div className="mb-5 grid gap-4 sm:grid-cols-2">
+                <label className="text-sm font-bold text-slate-900">Name
+                  <input required className={inputClass} name="name" autoComplete="name" value={contact.name} maxLength={120} onChange={(e) => setContact({...contact, name: e.target.value})} />
+                </label>
+                <label className="text-sm font-bold text-slate-900">Work email
+                  <input required type="email" className={inputClass} name="email" autoComplete="email" value={contact.email} maxLength={200} onChange={(e) => setContact({...contact, email: e.target.value})} />
+                </label>
+                <label className="text-sm font-bold text-slate-900 sm:col-span-2">Company name <span className="font-normal text-slate-600">(optional)</span>
+                  <input className={inputClass} name="company" autoComplete="organization" value={contact.company} maxLength={160} onChange={(e) => setContact({...contact, company: e.target.value})} />
+                </label>
+              </div>
+              <div hidden><label>Leave this blank<input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
               {preselected && selected && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm">Selected package: <strong>{selected.packageName}</strong></p>}
               <PackageGuide inline onSelect={(id) => { const picked = (id || 'other') as Service; setService(picked); setBudget(picked === 'other' ? 'unknown' : ''); setResult(null); document.getElementById('project-service')?.focus(); }} />
               <div className="grid gap-4 sm:grid-cols-2">
@@ -252,11 +289,19 @@ function Intake({ packageId }: { packageId: Service | '' }) {
                   </select>
                 </label>
               </div>
-              <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea className={inputClass} rows={3} maxLength={300} placeholder="For example: we need one place for policies across six offices." /></label>
+              <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
-              <button type="submit" className="mt-5 w-full rounded-xl bg-slate-900 px-5 py-3 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:w-auto">Preview my next step</button>
-            </form>
-            {result && <section aria-live="polite" className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p><p className="mt-2 text-sm text-slate-600">Simulation only. No booking link or confirmation is sent.</p></section>}
+              <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">{phase === 'sending' ? 'Sending…' : 'Submit project inquiry'}</button>
+              <p className="mt-3 text-xs text-slate-600">Please don’t include patient information, passwords, or other sensitive details.</p>
+              </fieldset>
+              {phase === 'error' && <p role="alert" className="mt-4 text-sm text-red-800">I couldn’t confirm delivery. You can email <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a> directly.</p>}
+            </form>}
+            <div aria-live="polite">
+            {result && <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><p className="mb-2 text-sm font-semibold text-slate-700">{TEST_PREVIEW ? 'Sample inquiry complete. Nothing was sent.' : 'Thanks. I’ve received your inquiry.'}</p><h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p>
+              {result.title.includes('15-minute fit call') && <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Book a free 15-minute discovery call</a>}
+              {TEST_PREVIEW && <button type="button" className="ml-3 mt-3 text-sm font-semibold underline" onClick={() => { setResult(null); setPhase('idle'); }}>Try another sample</button>}
+            </section>}
+            </div>
           </section>
         </div>
         </div>
