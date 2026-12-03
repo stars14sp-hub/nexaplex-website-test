@@ -56,16 +56,17 @@ const servicePackages = [
   {
     eyebrow: 'Ongoing Support',
     title: 'Microsoft 365 Optimization & Support',
-    price: 'Starting at $750/month',
+    tiers: [
+      { name: 'Essentials', price: '$750/month', hours: 'Up to 5 hours per month' },
+      { name: 'Plus', price: '$1,250/month', hours: 'Up to 10 hours per month' },
+    ],
     description:
-      'Ongoing senior-level Microsoft 365 support for organizations that need continuous improvement, administration, and optimization.',
+      'Monthly support for teams that need a Microsoft 365 consultant for routine administration and upkeep without a full-time hire.',
     features: [
-      'SharePoint updates and enhancements',
-      'Workflow monitoring and improvements',
-      'Permissions and administration support',
-      'Microsoft 365 optimization',
-      'Advisory recommendations',
-      'Ongoing senior consultant support',
+      'Routine Microsoft 365 and SharePoint administration',
+      'Small SharePoint updates and permissions changes',
+      'Monitoring and troubleshooting for existing Power Automate workflows',
+      'Larger projects, including new builds, migrations, and major redesigns, are scoped separately',
     ],
     packageId: 'microsoft-365-support',
     featured: false,
@@ -125,13 +126,25 @@ const PackagesPage: React.FC = () => (
                 {pkg.eyebrow}
               </p>
               <h2 className="mb-3 text-2xl font-bold sm:text-3xl">{pkg.title}</h2>
-              <p
-                className={`mb-6 text-xl font-black ${
-                  pkg.featured ? 'text-[#f5d58f]' : 'text-[#102a43]'
-                }`}
-              >
-                {pkg.price}
-              </p>
+              {'tiers' in pkg && pkg.tiers ? (
+                <ul aria-label="Monthly support options" className="mb-6 grid gap-3 sm:grid-cols-2">
+                  {pkg.tiers.map((tier) => (
+                    <li key={tier.name} className="rounded-xl border border-[#c9a55c]/35 bg-[#f7f5f0] p-4">
+                      <span className="block text-sm font-bold text-[#76531a]">{tier.name}</span>
+                      <strong className="block text-xl font-black text-[#102a43]">{tier.price}</strong>
+                      <span className="block text-sm text-slate-600">{tier.hours}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p
+                  className={`mb-6 text-xl font-black ${
+                    pkg.featured ? 'text-[#f5d58f]' : 'text-[#102a43]'
+                  }`}
+                >
+                  {pkg.price}
+                </p>
+              )}
               <p
                 className={`mb-8 leading-relaxed ${
                   pkg.featured ? 'text-slate-200' : 'text-slate-600'
