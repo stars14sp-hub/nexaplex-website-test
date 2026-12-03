@@ -279,13 +279,13 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <fieldset disabled={phase === 'sending'} className="min-w-0">
               <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-bold text-slate-900">Name
-                  <input required className={inputClass} name="name" autoComplete="name" value={contact.name} maxLength={120} onChange={(e) => setContact({...contact, name: e.target.value})} />
+                  <input required className={inputClass} name="name" autoComplete="name" placeholder="Your name" value={contact.name} maxLength={120} onChange={(e) => setContact({...contact, name: e.target.value})} />
                 </label>
                 <label className="text-sm font-bold text-slate-900">Work email
-                  <input required type="email" className={inputClass} name="email" autoComplete="email" value={contact.email} maxLength={200} onChange={(e) => setContact({...contact, email: e.target.value})} />
+                  <input required type="email" className={inputClass} name="email" autoComplete="email" placeholder="you@company.com" value={contact.email} maxLength={200} onChange={(e) => setContact({...contact, email: e.target.value})} />
                 </label>
                 <label className="text-sm font-bold text-slate-900 sm:col-span-2">Company name <span className="font-normal text-slate-600">(optional)</span>
-                  <input className={inputClass} name="company" autoComplete="organization" value={contact.company} maxLength={160} onChange={(e) => setContact({...contact, company: e.target.value})} />
+                  <input className={inputClass} name="company" autoComplete="organization" placeholder="Your company name" value={contact.company} maxLength={160} onChange={(e) => setContact({...contact, company: e.target.value})} />
                 </label>
               </div>
               <div hidden><label>Leave this blank<input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
