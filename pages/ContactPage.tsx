@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AmbientWave from '../components/AmbientWave';
+import PackageGuide from '../components/PackageGuide';
 
 const SERVICES = {
   'employee-portal': { label: 'SharePoint intranet or employee portal', packageName: 'Employee Portal Launch', price: 'Projects start at $8,500.' },
@@ -216,7 +217,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </div>
           </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-6 lg:justify-between">
           <section aria-labelledby="project-details" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             <h2 id="project-details" className="text-2xl font-bold text-slate-900">Project Inquiry Form</h2>
             <p className="mt-2 text-sm text-slate-600">Test preview. Use sample answers only. Nothing is sent, saved, or booked.</p>
@@ -255,6 +256,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </form>
             {result && <section aria-live="polite" className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p><p className="mt-2 text-sm text-slate-600">Simulation only. No booking link or confirmation is sent.</p></section>}
           </section>
+          <PackageGuide inline />
         </div>
         </div>
 
