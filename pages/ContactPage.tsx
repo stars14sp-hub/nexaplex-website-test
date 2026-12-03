@@ -117,8 +117,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </h1>
             <p className="text-xl text-slate-600 mb-12 leading-relaxed font-medium">
   Ready to modernize your operations? Complete our project inquiry form or
-  schedule a free 15-minute discovery call with our Founder & Lead Microsoft 365 Consultant,
-  <strong>Shital Parikh</strong>.
+  schedule a free 15-minute discovery call with <strong>Shital Parikh</strong>,
+  Founder &amp; Lead Microsoft 365 Consultant.
 </p>
             
             <a href="#project-details" className="mb-6 inline-flex items-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600">Start a project inquiry</a>
