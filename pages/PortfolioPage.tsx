@@ -339,11 +339,6 @@ const PortfolioPage: React.FC = () => {
                     ))}
                   </div>
 
-                  {item.title === 'Healthcare Intranet Modernization' && (
-                    <Link to="/services/sharepoint" className="mb-5 self-start font-semibold text-blue-700 underline underline-offset-4">
-                      Explore SharePoint intranet consulting for healthcare teams
-                    </Link>
-                  )}
                   <div className="mt-auto pt-5 border-t border-slate-100">
                     <span className="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em]">
                       {item.footerMeta}
