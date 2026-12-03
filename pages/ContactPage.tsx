@@ -1,9 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AmbientWave from '../components/AmbientWave';
 import PackageGuide from '../components/PackageGuide';
 
-const BOOKING_URL = "https://outlook.office.com/bookwithme/user/476d6b0ef7b1437393a63c08dd37e97f@nexaplexwebhub.com/meetingtype/gvU-45cccEux3i7eDDbA_g2?anonymous&ismsaljsauthenabled&ep=mLinkFromTile";
 const TEST_PREVIEW = true;
 const SERVICES = {
   'employee-portal': { label: 'SharePoint intranet or employee portal', packageName: 'Employee Portal Launch', price: 'Projects start at $8,500.' },
@@ -17,11 +16,6 @@ type Timing = 'soon' | 'quarter' | 'later' | 'exploring';
 type Budget = 'fits' | 'below' | 'unknown';
 const inputClass = 'mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600';
 
-function nextStep(service: Service, timing: Timing, budget: Budget) {
-  if (budget === 'below' && service !== 'other') return { title: 'Review pricing before booking', detail: 'This is below the starting price for the service you selected. If the scope or budget changes, tell us what you have in mind.' };
-  if (budget === 'unknown' || timing === 'later' || timing === 'exploring' || service === 'other') return { title: 'Plan your next step', detail: 'Start with the package details. If you need help defining what to build or fix, you can ask about a paid assessment.' };
-  return { title: 'Your next step: a 15-minute fit call', detail: service === 'microsoft-365-support' ? 'Bring the first Microsoft 365 task you’d like to hand off.' : 'We’ll discuss what you need and whether there’s a fit. Technical assessment or recommendations are quoted separately.' };
-}
 
 const ContactPage: React.FC = () => {
   const location = useLocation();
@@ -35,10 +29,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
   const [size, setSize] = useState('');
   const [timing, setTiming] = useState<Timing | ''>('');
   const [budget, setBudget] = useState<Budget | ''>('');
-  const [result, setResult] = useState<ReturnType<typeof nextStep> | null>(null);
-  const [phase, setPhase] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [draft, setDraft] = useState<{body:string; href:string} | null>(null);
   const [contact, setContact] = useState({ name: '', email: '', company: '' });
-  const inFlight = useRef(false);
   const selected = service ? SERVICES[service] : null;
   const preselected = packageId && service === packageId;
   function sample(kind: 'ready' | 'planning' | 'support') {
@@ -47,11 +39,12 @@ function Intake({ packageId }: { packageId: Service | '' }) {
     setSize(kind === 'support' ? '20–99' : '100–499');
     setTiming(kind === 'planning' ? 'exploring' : 'soon');
     setBudget(kind === 'planning' ? 'unknown' : 'fits');
-    setResult(null);
+    setDraft(null);
   }
-  function emailInstead(e: React.MouseEvent<HTMLAnchorElement>) {
-    const form = e.currentTarget.closest('form');
-    if (!form) return;
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
+    const form = e.currentTarget;
     const labels = { soon: 'Within 30 days', quarter: 'In 1–3 months', later: 'More than 3 months from now', exploring: 'Still exploring', fits: 'Starting price fits', below: 'Below the starting price', unknown: 'Not set yet' };
     const notes = form.querySelector<HTMLTextAreaElement>('textarea[name="projectDetails"]')?.value.trim() ?? '';
     const body = [
@@ -64,47 +57,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
       `Budget: ${budget ? labels[budget] : ''}`,
       '', notes,
     ].join('\r\n');
-    e.currentTarget.href = `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`;
-  }
-
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (inFlight.current || phase === 'sent' || !service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
-    const fields = new FormData(e.currentTarget);
-    inFlight.current = true;
-    setPhase('sending');
-    setResult(null);
-    const followup = nextStep(service, timing, budget);
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 35000);
-    try {
-      if (TEST_PREVIEW) {
-        setResult(followup);
-        setPhase('sent');
-        return;
-      }
-      const response = await fetch("https://formsubmit.co/ajax/hello@nexaplexwebhub.com", {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: contact.name.trim(), email: contact.email.trim(), company: contact.company.trim(),
-          service: SERVICES[service].label, teamSize: size, startTimeline: timing, budgetFit: budget,
-          message: String(fields.get('projectDetails') || '').trim(),
-          _honey: String(fields.get('_honey') || ''),
-          _subject: 'New Project Inquiry - NexaPlex', _template: 'table', _captcha: 'false',
-        }),
-      });
-      const receipt = await response.json();
-      if (!response.ok || (receipt?.success !== true && receipt?.success !== 'true')) throw new Error('Unconfirmed delivery');
-      setResult(followup);
-      setPhase('sent');
-    } catch {
-      setPhase('error');
-    } finally {
-      window.clearTimeout(timeout);
-      inFlight.current = false;
-    }
+    setDraft({body, href: `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`});
   }
   return (
     <div className="relative pt-32 pb-24 bg-slate-50">
@@ -287,14 +240,14 @@ function Intake({ packageId }: { packageId: Service | '' }) {
         <div className="w-full min-w-0 flex-1 self-start overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <section aria-labelledby="project-details" className="px-5 pt-5 pb-5 sm:px-8 sm:pt-8 sm:pb-6">
             <h2 id="project-details" className="scroll-mt-28 text-2xl font-bold text-slate-900">Project Inquiry Form</h2>
-            <p className="mt-2 text-sm text-slate-600">{TEST_PREVIEW ? 'Test preview. These buttons fill in sample answers. Nothing is sent or booked.' : 'A few details will help me recommend the right next step for your team.'}</p>
-            {TEST_PREVIEW && phase !== 'sent' && <div className="mb-6 mt-3 flex flex-wrap gap-2">
+            <p className="mt-2 text-sm text-slate-600">{TEST_PREVIEW ? 'Test preview. These buttons fill in sample answers. Nothing is sent or booked.' : 'Fill in a few details to prepare an email to NexaPlex. You’ll review and send it from your email app.'}</p>
+            {TEST_PREVIEW && <div className="mb-6 mt-3 flex flex-wrap gap-2">
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('ready')}>Ready to start</button>
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('planning')}>Still planning</button>
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('support')}>Monthly support</button>
             </div>}
-            {phase !== 'sent' && <form onSubmit={submit} className="mt-5">
-              <fieldset disabled={phase === 'sending'} className="min-w-0">
+            <form onSubmit={submit} onChange={() => setDraft(null)} className="mt-5">
+              <fieldset className="min-w-0">
               <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-bold text-slate-900">Name
                   <input required className={inputClass} name="name" autoComplete="name" placeholder="Your name" value={contact.name} maxLength={120} onChange={(e) => setContact({...contact, name: e.target.value})} />
@@ -308,46 +261,49 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               </div>
               <div hidden><label>Leave this blank<input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
               {preselected && selected && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm">Selected package: <strong>{selected.packageName}</strong></p>}
-              <PackageGuide inline onSelect={(id) => { const picked = (id || 'other') as Service; setService(picked); setBudget(picked === 'other' ? 'unknown' : ''); setResult(null); document.getElementById('project-service')?.focus(); }} />
+              <PackageGuide inline onSelect={(id) => { const picked = (id || 'other') as Service; setService(picked); setBudget(picked === 'other' ? 'unknown' : ''); setDraft(null); document.getElementById('project-service')?.focus(); }} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-bold text-slate-900">What do you need?
-                  <select id="project-service" className={inputClass} required value={service} onChange={(e) => { const value = e.target.value as Service | ''; setService(value); setBudget(value === 'other' ? 'unknown' : ''); setResult(null); }}>
+                  <select id="project-service" className={inputClass} required value={service} onChange={(e) => { const value = e.target.value as Service | ''; setService(value); setBudget(value === 'other' ? 'unknown' : ''); setDraft(null); }}>
                     <option value="">Select a service</option>{Object.entries(SERVICES).map(([id, data]) => <option key={id} value={id}>{data.label}</option>)}
                   </select>
                 </label>
                 <label className="text-sm font-bold text-slate-900">How many people will use it?
-                  <select className={inputClass} required value={size} onChange={(e) => { setSize(e.target.value); setResult(null); }}>
+                  <select className={inputClass} required value={size} onChange={(e) => { setSize(e.target.value); setDraft(null); }}>
                     <option value="">Select team size</option>{['Under 20', '20–99', '100–499', '500+', 'Not sure yet'].map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </label>
                 <label className="text-sm font-bold text-slate-900">When would you like to start?
-                  <select className={inputClass} required value={timing} onChange={(e) => { setTiming(e.target.value as Timing | ''); setResult(null); }}>
+                  <select className={inputClass} required value={timing} onChange={(e) => { setTiming(e.target.value as Timing | ''); setDraft(null); }}>
                     <option value="">Select a timeline</option><option value="soon">Within 30 days</option><option value="quarter">In 1–3 months</option><option value="later">More than 3 months from now</option><option value="exploring">Still exploring</option>
                   </select>
                 </label>
                 <label className="text-sm font-bold text-slate-900">Where are you on budget?
-                  <select className={inputClass} required value={budget} onChange={(e) => { setBudget(e.target.value as Budget | ''); setResult(null); }}>
+                  <select className={inputClass} required value={budget} onChange={(e) => { setBudget(e.target.value as Budget | ''); setDraft(null); }}>
                     <option value="">Select a budget status</option>{service !== 'other' && <><option value="fits">The starting price fits</option><option value="below">Below the starting price</option></>}<option value="unknown">Not set yet</option>
                   </select>
                 </label>
               </div>
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
-              <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">{phase === 'sending' ? 'Sending…' : 'Submit project inquiry'}</button>
-              <a href="mailto:hello@nexaplexwebhub.com?subject=Project%20inquiry%20%7C%20NexaPlex" onClick={emailInstead} className="mt-4 block w-fit text-sm font-semibold text-[#4f5fb0] underline underline-offset-4 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</a>
+              <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">Prepare inquiry email</button>
+
               <p className="mt-3 text-xs text-slate-600">Please don’t include passwords or confidential information.</p>
               </fieldset>
-              {phase === 'sending' && <p role="status" className="mt-4 text-sm text-slate-600">Thank you for sharing your project details. We’re sending your inquiry now.</p>}
-              {phase === 'error' && <p role="alert" className="mt-4 text-sm text-slate-700">Your inquiry may still come through. Please don’t submit it again. If your request is time-sensitive, email <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a>.</p>}
-            </form>}
+            </form>
             <div aria-live="polite">
-            {result && <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><p className="mb-2 text-sm font-semibold text-slate-700">Thank you for submitting your project inquiry.</p>
-              <p className="mb-3 text-sm text-slate-700">Shital Parikh, Founder &amp; Lead Microsoft 365 Consultant, will review your inquiry and get back to you.</p>
-              {TEST_PREVIEW && <p className="mb-3 text-xs text-slate-600">Test preview only. Nothing was sent.</p>}
-              <h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p>
-              {result.title.includes('15-minute fit call') && <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Book a free 15-minute discovery call</a>}
-              {TEST_PREVIEW && <button type="button" className="ml-3 mt-3 text-sm font-semibold underline" onClick={() => { setResult(null); setPhase('idle'); }}>Try another sample</button>}
-            </section>}
+              {draft && (
+                <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4">
+                  <h3 className="font-bold text-slate-900">Your inquiry draft is ready</h3>
+                  <p className="mt-2 text-sm text-slate-700">Open the email, review the details, and send it to NexaPlex. Nothing has been sent yet.</p>
+                  <a href={draft.href} className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Open email draft</a>
+                  <details className="mt-4 text-sm text-slate-700">
+                    <summary className="cursor-pointer underline">Can’t open your email app? Copy your inquiry</summary>
+                    <p className="mt-2">Send it to <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a>.</p>
+                    <textarea aria-label="Your inquiry details" className={inputClass} rows={6} readOnly value={draft.body} onFocus={(e) => e.target.select()} />
+                  </details>
+                </section>
+              )}
             </div>
           </section>
         </div>
