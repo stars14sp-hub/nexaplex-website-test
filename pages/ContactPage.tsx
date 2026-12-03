@@ -101,6 +101,9 @@ function Intake({ packageId }: { packageId: Service | '' }) {
 </p>
             
             <a href="#project-details" className="mb-6 inline-flex items-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600">Start a project inquiry</a>
+            <p className="-mt-2 mb-6 max-w-md text-sm leading-relaxed text-slate-600">
+              <strong className="text-slate-900">What happens next:</strong> I’ll personally review what your team needs and recommend a next step.
+            </p>
             <div className="space-y-6">
               {/* Standard Email Contact */}
               <div className="flex items-start p-6 bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
