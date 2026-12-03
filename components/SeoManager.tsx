@@ -29,6 +29,12 @@ const seoByPath: Record<string, SeoConfig> = {
       'Explore clear starting-point packages for SharePoint, workflow automation, document management and Microsoft 365 support from NexaPlex Web Hub.',
     canonicalPath: '/packages',
   },
+  '/services/sharepoint': {
+    title: 'Healthcare SharePoint Intranet Consulting | NexaPlex',
+    description:
+      'Founder-led SharePoint intranet design and redesign for multi-location healthcare teams. Centralize policies, onboarding, and department resources in Microsoft 365.',
+    canonicalPath: '/services/sharepoint',
+  },
   '/case-studies': {
     title: 'Microsoft 365 & SharePoint Case Studies | NexaPlex',
     description:
