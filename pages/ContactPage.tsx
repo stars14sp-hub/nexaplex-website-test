@@ -217,8 +217,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </div>
           </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-6 lg:justify-between">
-          <section aria-labelledby="project-details" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="min-w-0 flex-1 self-stretch overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section aria-labelledby="project-details" className="px-5 pt-5 pb-5 sm:px-8 sm:pt-8 sm:pb-6">
             <h2 id="project-details" className="text-2xl font-bold text-slate-900">Project Inquiry Form</h2>
             <p className="mt-2 text-sm text-slate-600">Test preview. Use sample answers only. Nothing is sent, saved, or booked.</p>
             <div className="mb-6 mt-3 flex flex-wrap gap-2">

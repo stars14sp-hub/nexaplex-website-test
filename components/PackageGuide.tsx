@@ -12,8 +12,8 @@ const PackageGuide: React.FC<{ inline?: boolean }> = ({ inline = false }) => {
   const [choice, setChoice] = React.useState<number | null>(null);
   const answer = choice === null ? null : guideChoices[choice];
   return (
-    <aside className={inline ? "w-full" : "relative z-10 bg-slate-50 px-4 pb-10 pt-2 sm:px-6"} aria-label="Service guide">
-      <details className={`rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm ${inline ? "" : "mx-auto max-w-3xl"}`}>
+    <aside className={inline ? "w-full border-t border-slate-200 px-5 sm:px-8" : "relative z-10 bg-slate-50 px-4 pb-10 pt-2 sm:px-6"} aria-label="Service guide">
+      <details className={inline ? "py-4" : "mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"}>
         <summary className="cursor-pointer rounded font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600">Not sure what you need? Help me choose</summary>
         <p className="mb-3 mt-4 text-sm text-slate-700">Pick the closest match for your team.</p>
         <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Choose your goal">
