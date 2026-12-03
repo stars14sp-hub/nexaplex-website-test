@@ -2,6 +2,9 @@ import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { SERVICES } from '../constants';
 
+const DISCOVERY_URL = 'https://outlook.office.com/bookwithme/user/476d6b0ef7b1437393a63c08dd37e97f@nexaplexwebhub.com/meetingtype/gvU-45cccEux3i7eDDbA_g2?anonymous&ismsaljsauthenabled&ep=mLinkFromTile';
+const SHAREPOINT_CTA = 'Book a free 15-minute intranet call';
+
 const ServiceDetailPage: React.FC = () => {
   const { serviceId } = useParams<{ serviceId: string }>();
   const service = SERVICES.find(s => s.id === serviceId);
@@ -9,6 +12,8 @@ const ServiceDetailPage: React.FC = () => {
   if (!service) {
     return <Navigate to="/services" replace />;
   }
+
+  const isSharePoint = service.id === 'sharepoint';
 
   return (
     <div className="pt-32 pb-24">
@@ -25,15 +30,32 @@ const ServiceDetailPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-16 items-start mb-24">
           <div className="flex-1 w-full">
             <div className="inline-block px-4 py-1.5 bg-blue-50 text-blue-600 text-xs font-black uppercase tracking-[0.2em] rounded-full mb-6">
-              Expert Solution
+              {isSharePoint ? 'Founder-led consulting · Remote across the U.S.' : 'Expert Solution'}
             </div>
             <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-8 leading-tight">
-              {service.title}
+              {isSharePoint ? 'SharePoint Intranet Consulting for Multi-Location Healthcare Teams' : service.title}
             </h1>
             <p className="text-xl text-slate-600 leading-relaxed mb-10 max-w-2xl">
-              {service.description} We specialize in deploying {service.title} for organizations that demand security, high availability, and measurable productivity gains.
+              {isSharePoint
+                ? 'Give staff across your locations one place to find policies, onboarding materials, and department resources. I design and modernize SharePoint Online intranets using the Microsoft 365 tools your organization already has.'
+                : <>{service.description} We specialize in deploying {service.title} for organizations that demand security, high availability, and measurable productivity gains.</>}
             </p>
             
+            {isSharePoint && (
+              <div className="mb-10">
+                <a href={DISCOVERY_URL} target="_blank" rel="noopener noreferrer"
+                  className="accent-gradient inline-flex max-w-full justify-center rounded-full px-6 py-4 text-center text-lg font-bold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+                  {SHAREPOINT_CTA}
+                </a>
+                <p className="mt-3 text-sm text-slate-600">Tell me what isn’t working and we’ll identify the right next step. No payment required.</p>
+                <aside className="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-6">
+                  <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Project example</p>
+                  <h2 className="mt-2 text-xl font-bold text-slate-900">One intranet for a multi-location healthcare organization</h2>
+                  <p className="mt-2 text-slate-700">I modernized the organization’s SharePoint intranet, bringing internal announcements, department resources, and operational documents into one place. The department structure gave teams a consistent place to look for information.</p>
+                  <Link to="/case-studies" className="mt-3 inline-block font-semibold text-blue-700 underline underline-offset-4">Explore the healthcare intranet case study</Link>
+                </aside>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
               {service.features.map((feature, idx) => (
                 <div key={idx} className="flex items-start p-5 bg-white border border-slate-100 rounded-3xl shadow-sm hover:border-blue-200 transition-all hover:shadow-md">
@@ -48,6 +70,7 @@ const ServiceDetailPage: React.FC = () => {
             </div>
 
            
+{!isSharePoint && <>
 <div className="flex flex-wrap gap-4 mt-6">
   {/* Primary CTA */}
   <a
@@ -77,6 +100,7 @@ const ServiceDetailPage: React.FC = () => {
     Learn more about my approach →
   </Link>
 </div>
+</>}
             
           </div>
 
@@ -140,17 +164,17 @@ const ServiceDetailPage: React.FC = () => {
         <section className="bg-blue-600 rounded-[4rem] py-20 px-8 text-center text-white overflow-hidden relative">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
           <div className="relative z-10 max-w-3xl mx-auto">
-            <h2 className="text-4xl font-bold mb-6">Ready to upgrade your {service.title}?</h2>
+            <h2 className="text-4xl font-bold mb-6">{isSharePoint ? 'Planning a new intranet or fixing the one you have?' : `Ready to upgrade your ${service.title}?`}</h2>
             <p className="text-xl text-blue-100 mb-10">
-              Schedule a technical strategy call today. We'll audit your current environment and provide a clear roadmap for modernization.
+              {isSharePoint ? 'Bring your biggest SharePoint or onboarding challenge. We’ll talk through whether a redesign, a targeted fix, or paid discovery makes sense.' : "Schedule a technical strategy call today. We'll audit your current environment and provide a clear roadmap for modernization."}
             </p>
  <a
-  href="https://book.stripe.com/7sYeVceJt9567lW3uT9bO00"
+  href={isSharePoint ? DISCOVERY_URL : "https://book.stripe.com/7sYeVceJt9567lW3uT9bO00"}
   target="_blank"
   rel="noopener noreferrer"
   className="bg-white text-blue-600 px-12 py-5 rounded-full text-xl font-black shadow-2xl hover:bg-blue-50 transition-all hover:scale-105 active:scale-95 inline-block"
 >
-  Schedule Your Strategy Session
+  {isSharePoint ? SHAREPOINT_CTA : 'Schedule Your Strategy Session'}
 </a>
           </div>
         </section>
