@@ -229,9 +229,10 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </div>
             <form onSubmit={(e) => { e.preventDefault(); if (service && timing && budget && size) setResult(nextStep(service, timing, budget)); }}>
               {preselected && selected && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm">Selected package: <strong>{selected.packageName}</strong></p>}
+              <PackageGuide inline onSelect={(id) => { const picked = (id || 'other') as Service; setService(picked); setBudget(picked === 'other' ? 'unknown' : ''); setResult(null); document.getElementById('project-service')?.focus(); }} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-bold text-slate-900">What do you need?
-                  <select className={inputClass} required value={service} onChange={(e) => { const value = e.target.value as Service | ''; setService(value); setBudget(value === 'other' ? 'unknown' : ''); setResult(null); }}>
+                  <select id="project-service" className={inputClass} required value={service} onChange={(e) => { const value = e.target.value as Service | ''; setService(value); setBudget(value === 'other' ? 'unknown' : ''); setResult(null); }}>
                     <option value="">Select a service</option>{Object.entries(SERVICES).map(([id, data]) => <option key={id} value={id}>{data.label}</option>)}
                   </select>
                 </label>
@@ -257,7 +258,6 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </form>
             {result && <section aria-live="polite" className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p><p className="mt-2 text-sm text-slate-600">Simulation only. No booking link or confirmation is sent.</p></section>}
           </section>
-          <PackageGuide inline />
         </div>
         </div>
 
