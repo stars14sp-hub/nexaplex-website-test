@@ -117,7 +117,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </h1>
             <p className="text-xl text-slate-600 mb-12 leading-relaxed font-medium">
   Ready to modernize your operations? Complete our project inquiry form or
-  schedule a free 15-minute discovery call with our Founder & Lead Consultant,
+  schedule a free 15-minute discovery call with our Founder & Lead Microsoft 365 Consultant,
   <strong>Shital Parikh</strong>.
 </p>
             
@@ -323,7 +323,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             </form>}
             <div aria-live="polite">
             {result && <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><p className="mb-2 text-sm font-semibold text-slate-700">Thank you for submitting your project inquiry.</p>
-              <p className="mb-3 text-sm text-slate-700">Shital Parikh, Founder &amp; Lead Consultant, will review your inquiry and get back to you.</p>
+              <p className="mb-3 text-sm text-slate-700">Shital Parikh, Founder &amp; Lead Microsoft 365 Consultant, will review your inquiry and get back to you.</p>
               {TEST_PREVIEW && <p className="mb-3 text-xs text-slate-600">Test preview only. Nothing was sent.</p>}
               <h3 className="font-bold text-slate-900">{result.title}</h3><p className="mt-2 text-slate-700">{result.detail}</p>
               {result.title.includes('15-minute fit call') && <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Book a free 15-minute discovery call</a>}
