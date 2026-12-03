@@ -52,9 +52,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
   function emailInstead(e: React.MouseEvent<HTMLAnchorElement>) {
     const form = e.currentTarget.closest('form');
     if (!form) return;
-    const fields = new FormData(form);
     const labels = { soon: 'Within 30 days', quarter: 'In 1–3 months', later: 'More than 3 months from now', exploring: 'Still exploring', fits: 'Starting price fits', below: 'Below the starting price', unknown: 'Not set yet' };
-    const notes = String(fields.get('projectDetails') || '').trim();
+    const notes = form.querySelector<HTMLTextAreaElement>('textarea[name="projectDetails"]')?.value.trim() ?? '';
     const body = [
       `Name: ${contact.name.trim()}`,
       `Work email: ${contact.email.trim()}`,
