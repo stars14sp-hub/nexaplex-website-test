@@ -316,10 +316,10 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
               <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">{phase === 'sending' ? 'Sending…' : 'Submit project inquiry'}</button>
-              <p className="mt-3 text-xs text-slate-600">Please don’t include patient information, passwords, or other sensitive details.</p>
+              <p className="mt-3 text-xs text-slate-600">Please don’t include passwords or confidential information.</p>
               </fieldset>
-              {phase === 'sending' && <p role="status" className="mt-4 text-sm text-slate-600">Sending your inquiry. This can take a moment, so please don’t submit it again.</p>}
-              {phase === 'error' && <p role="alert" className="mt-4 text-sm text-amber-900">We couldn’t confirm your submission. It may still come through, so please don’t submit it again. If your request is time-sensitive, email <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a>.</p>}
+              {phase === 'sending' && <p role="status" className="mt-4 text-sm text-slate-600">Thank you for sharing your project details. We’re sending your inquiry now.</p>}
+              {phase === 'error' && <p role="alert" className="mt-4 text-sm text-slate-700">Your inquiry may still come through. Please don’t submit it again. If your request is time-sensitive, email <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a>.</p>}
             </form>}
             <div aria-live="polite">
             {result && <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4"><p className="mb-2 text-sm font-semibold text-slate-700">Thank you for submitting your project inquiry.</p>
