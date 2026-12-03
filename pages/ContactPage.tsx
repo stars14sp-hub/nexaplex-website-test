@@ -49,6 +49,25 @@ function Intake({ packageId }: { packageId: Service | '' }) {
     setBudget(kind === 'planning' ? 'unknown' : 'fits');
     setResult(null);
   }
+  function emailInstead(e: React.MouseEvent<HTMLAnchorElement>) {
+    const form = e.currentTarget.closest('form');
+    if (!form) return;
+    const fields = new FormData(form);
+    const labels = { soon: 'Within 30 days', quarter: 'In 1–3 months', later: 'More than 3 months from now', exploring: 'Still exploring', fits: 'Starting price fits', below: 'Below the starting price', unknown: 'Not set yet' };
+    const notes = String(fields.get('projectDetails') || '').trim();
+    const body = [
+      `Name: ${contact.name.trim()}`,
+      `Work email: ${contact.email.trim()}`,
+      `Company: ${contact.company.trim()}`,
+      `Service: ${service ? SERVICES[service].label : ''}`,
+      `Team size: ${size}`,
+      `Timeline: ${timing ? labels[timing] : ''}`,
+      `Budget: ${budget ? labels[budget] : ''}`,
+      '', notes,
+    ].join('\r\n');
+    e.currentTarget.href = `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`;
+  }
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (inFlight.current || phase === 'sent' || !service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
@@ -316,6 +335,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
               <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">{phase === 'sending' ? 'Sending…' : 'Submit project inquiry'}</button>
+              <a href="mailto:hello@nexaplexwebhub.com?subject=Project%20inquiry%20%7C%20NexaPlex" onClick={emailInstead} className="mt-4 block w-fit text-sm font-semibold text-[#4f5fb0] underline underline-offset-4 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</a>
               <p className="mt-3 text-xs text-slate-600">Please don’t include passwords or confidential information.</p>
               </fieldset>
               {phase === 'sending' && <p role="status" className="mt-4 text-sm text-slate-600">Thank you for sharing your project details. We’re sending your inquiry now.</p>}
