@@ -280,6 +280,40 @@ const PortfolioPage: React.FC = () => {
             </p>
           </div>
 
+          <div className="mb-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="enterprise-intranet-title">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-blue-700">Global enterprise · SharePoint Online</p>
+              <h3 id="enterprise-intranet-title" className="mb-3 text-2xl font-bold leading-tight text-slate-900">Global Enterprise SharePoint Intranet</h3>
+              <p className="text-slate-600">One place for employees across regions to find company news, department resources, and internal information.</p>
+              <details className="mt-5 border-t border-slate-200 pt-4">
+                <summary className="cursor-pointer rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+                  View case study<span className="sr-only">: Global Enterprise SharePoint Intranet</span>
+                </summary>
+                <dl className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
+                  <div><dt className="font-bold text-slate-900">Challenge</dt><dd>Employees in different regions needed a consistent starting point for company and department information.</dd></div>
+                  <div><dt className="font-bold text-slate-900">What Shital delivered</dt><dd>A modern SharePoint Online intranet with a branded homepage, clearer navigation, reusable page templates, and department portals.</dd></div>
+                  <div><dt className="font-bold text-slate-900">Result</dt><dd>Employees had one starting point, and departments had a consistent structure for organizing their own content.</dd></div>
+                </dl>
+              </details>
+            </article>
+            <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="hr-automation-title">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-blue-700">HR operations · Power Automate</p>
+              <h3 id="hr-automation-title" className="mb-3 text-2xl font-bold leading-tight text-slate-900">Employee Directory and HR Updates</h3>
+              <p className="text-slate-600">A workflow that brings employee information from HR’s Excel data into the SharePoint intranet.</p>
+              <details className="mt-5 border-t border-slate-200 pt-4">
+                <summary className="cursor-pointer rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+                  View case study<span className="sr-only">: Employee Directory and HR Updates</span>
+                </summary>
+                <dl className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
+                  <div><dt className="font-bold text-slate-900">Challenge</dt><dd>HR maintained employee information in Excel and needed a reliable way to reflect updates on the intranet.</dd></div>
+                  <div><dt className="font-bold text-slate-900">What Shital delivered</dt><dd>Power Automate workflows that bring HR-maintained data into SharePoint lists used for the employee directory and recurring HR updates.</dd></div>
+                  <div><dt className="font-bold text-slate-900">Result</dt><dd>HR kept control of the source data, and the intranet had a defined process for refreshing the information staff could see.</dd></div>
+                </dl>
+              </details>
+            </article>
+          </div>
+
+          <h3 className="mb-6 text-2xl font-bold text-slate-900">More project examples</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             {portfolioItems.map((item) => (
               <div
