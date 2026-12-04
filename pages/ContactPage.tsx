@@ -269,6 +269,17 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('planning')}>Still planning</button>
               <button type="button" className="rounded-lg border border-slate-400 px-3 py-2 text-sm font-semibold" onClick={() => sample('support')}>Monthly support</button>
             </div>}
+            {TEST_PREVIEW && (
+              <details className="mt-4 rounded-xl border border-slate-300 p-4">
+                <summary className="cursor-pointer rounded font-semibold text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Preview the thank-you screen</summary>
+                <p className="mt-3 text-xs font-semibold text-slate-600">Demo only. No inquiry has been sent.</p>
+                <section aria-label="Sample inquiry confirmation" className="mt-2 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4">
+                  <h3 className="font-bold text-slate-900">We received your inquiry.</h3>
+                  <p className="mt-2 text-sm text-slate-700">Shital will review your details and get back to you. No need to book a call to get a reply.</p>
+                  <a href="https://nexaplexwebhub.com/book" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl border border-slate-400 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Book a free 15-minute discovery call</a>
+                </section>
+              </details>
+            )}
             <form onSubmit={submit} onChange={() => setDraft(null)} className="mt-5">
               <fieldset className="min-w-0">
               <div className="mb-5 grid gap-4 sm:grid-cols-2">
