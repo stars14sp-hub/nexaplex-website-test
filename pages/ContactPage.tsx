@@ -58,12 +58,21 @@ function Intake({ packageId }: { packageId: Service | '' }) {
       `Budget: ${budget ? labels[budget] : ''}`,
       '', notes,
     ].filter((line, index) => index >= 7 || line.slice(line.indexOf(':') + 1).trim()).join('\r\n').trim() || 'Tell us about your project:';
-    setDraft({body, href: `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`});
+    const href = `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`;
+    setDraft({ body, href });
+    return href;
   }
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
     prepareDraft(e.currentTarget);
+  }
+  function emailInstead(e: React.MouseEvent<HTMLButtonElement>) {
+    const form = e.currentTarget.form;
+    if (!form) return;
+    const href = prepareDraft(form);
+    // Keep the launch in the original click. The draft stays visible if no mail handler opens.
+    window.location.assign(href);
   }
   async function copyInquiry(body: string) {
     try {
@@ -301,7 +310,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
               <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">Prepare inquiry email</button>
-              <button type="button" onClick={(e) => { if (e.currentTarget.form) prepareDraft(e.currentTarget.form); }} className="mt-4 block w-fit rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</button>
+              <button type="button" onClick={emailInstead} className="mt-4 block w-fit rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</button>
 
               <p className="mt-3 text-xs text-slate-600">Please don’t include passwords or confidential information.</p>
               </fieldset>
@@ -310,7 +319,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               {draft && (
                 <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4">
                   <h3 ref={draftHeading} tabIndex={-1} className="scroll-mt-32 rounded font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">Your inquiry draft is ready</h3>
-                  <p className="mt-2 text-sm text-slate-700">Nothing has been sent. Open your default email app to use the draft, or copy the text and paste it into Outlook on the web or any email service.</p>
+                  <p className="mt-2 text-sm text-slate-700">Nothing has been sent. If your email app didn’t open, try opening it again or copy the draft into Outlook on the web or any email service.</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a href={draft.href} className="inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Open default email app</a>
                     <button type="button" onClick={() => void copyInquiry(draft.body)} className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100">Copy inquiry</button>
