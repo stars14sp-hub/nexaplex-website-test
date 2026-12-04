@@ -30,6 +30,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
   const [timing, setTiming] = useState<Timing | ''>('');
   const [budget, setBudget] = useState<Budget | ''>('');
   const [draft, setDraft] = useState<{body:string; href:string} | null>(null);
+  const [copyMessage, setCopyMessage] = useState('');
   const [contact, setContact] = useState({ name: '', email: '', company: '' });
   const selected = service ? SERVICES[service] : null;
   const preselected = packageId && service === packageId;
@@ -41,10 +42,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
     setBudget(kind === 'planning' ? 'unknown' : 'fits');
     setDraft(null);
   }
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
-    const form = e.currentTarget;
+  function prepareDraft(form: HTMLFormElement) {
+    setCopyMessage('');
     const labels = { soon: 'Within 30 days', quarter: 'In 1–3 months', later: 'More than 3 months from now', exploring: 'Still exploring', fits: 'Starting price fits', below: 'Below the starting price', unknown: 'Not set yet' };
     const notes = form.querySelector<HTMLTextAreaElement>('textarea[name="projectDetails"]')?.value.trim() ?? '';
     const body = [
@@ -56,8 +55,21 @@ function Intake({ packageId }: { packageId: Service | '' }) {
       `Timeline: ${timing ? labels[timing] : ''}`,
       `Budget: ${budget ? labels[budget] : ''}`,
       '', notes,
-    ].join('\r\n');
+    ].filter((line, index) => index >= 7 || line.slice(line.indexOf(':') + 1).trim()).join('\r\n').trim() || 'Tell us about your project:';
     setDraft({body, href: `mailto:hello@nexaplexwebhub.com?subject=${encodeURIComponent('Project inquiry | NexaPlex')}&body=${encodeURIComponent(body)}`});
+  }
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!service || !timing || !budget || !size || !contact.name.trim() || !contact.email.trim()) return;
+    prepareDraft(e.currentTarget);
+  }
+  async function copyInquiry(body: string) {
+    try {
+      await navigator.clipboard.writeText(body);
+      setCopyMessage('Inquiry copied. Paste it into your email.');
+    } catch {
+      setCopyMessage('Automatic copy is unavailable. Select and copy the text below.');
+    }
   }
   return (
     <div className="relative pt-32 pb-24 bg-slate-50">
@@ -287,6 +299,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
               <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">Prepare inquiry email</button>
+              <button type="button" onClick={(e) => { if (e.currentTarget.form) prepareDraft(e.currentTarget.form); }} className="mt-4 block w-fit rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</button>
 
               <p className="mt-3 text-xs text-slate-600">Please don’t include passwords or confidential information.</p>
               </fieldset>
@@ -295,13 +308,15 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               {draft && (
                 <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4">
                   <h3 className="font-bold text-slate-900">Your inquiry draft is ready</h3>
-                  <p className="mt-2 text-sm text-slate-700">Open the email, review the details, and send it to NexaPlex. Nothing has been sent yet.</p>
-                  <a href={draft.href} className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Open email draft</a>
-                  <details className="mt-4 text-sm text-slate-700">
-                    <summary className="cursor-pointer underline">Can’t open your email app? Copy your inquiry</summary>
-                    <p className="mt-2">Send it to <a className="underline" href="mailto:hello@nexaplexwebhub.com">hello@nexaplexwebhub.com</a>.</p>
-                    <textarea aria-label="Your inquiry details" className={inputClass} rows={6} readOnly value={draft.body} onFocus={(e) => e.target.select()} />
-                  </details>
+                  <p className="mt-2 text-sm text-slate-700">Nothing has been sent. Open your default email app to use the draft, or copy the text and paste it into Outlook on the web or any email service.</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a href={draft.href} className="inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Open default email app</a>
+                    <button type="button" onClick={() => void copyInquiry(draft.body)} className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100">Copy inquiry</button>
+                    <a href="https://outlook.office.com/mail/deeplink/compose?to=hello%40nexaplexwebhub.com&amp;subject=Project%20inquiry%20%7C%20NexaPlex" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-blue-700 underline underline-offset-4">Open Outlook on the web</a>
+                  </div>
+                  <p className="mt-3 text-sm text-slate-700">Send to: <strong>hello@nexaplexwebhub.com</strong></p>
+                  <textarea aria-label="Your inquiry details" className={inputClass} rows={5} readOnly value={draft.body} onFocus={(e) => e.target.select()} />
+                  <p role="status" className="mt-2 text-sm font-medium text-slate-700">{copyMessage}</p>
                 </section>
               )}
             </div>
