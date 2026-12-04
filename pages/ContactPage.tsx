@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AmbientWave from '../components/AmbientWave';
 import PackageGuide from '../components/PackageGuide';
@@ -31,6 +31,8 @@ function Intake({ packageId }: { packageId: Service | '' }) {
   const [budget, setBudget] = useState<Budget | ''>('');
   const [draft, setDraft] = useState<{body:string; href:string} | null>(null);
   const [copyMessage, setCopyMessage] = useState('');
+  const draftHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (draft) draftHeading.current?.focus(); }, [draft]);
   const [contact, setContact] = useState({ name: '', email: '', company: '' });
   const selected = service ? SERVICES[service] : null;
   const preselected = packageId && service === packageId;
@@ -307,7 +309,7 @@ function Intake({ packageId }: { packageId: Service | '' }) {
             <div aria-live="polite">
               {draft && (
                 <section className="mt-6 rounded-xl border-l-4 border-amber-500 bg-slate-50 p-4">
-                  <h3 className="font-bold text-slate-900">Your inquiry draft is ready</h3>
+                  <h3 ref={draftHeading} tabIndex={-1} className="scroll-mt-32 rounded font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">Your inquiry draft is ready</h3>
                   <p className="mt-2 text-sm text-slate-700">Nothing has been sent. Open your default email app to use the draft, or copy the text and paste it into Outlook on the web or any email service.</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a href={draft.href} className="inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">Open default email app</a>
