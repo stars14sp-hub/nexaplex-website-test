@@ -28,8 +28,38 @@ const Navbar: React.FC = () => {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#dac89c]/55 bg-[#fffdf8]/90 py-3 shadow-[0_12px_40px_rgba(7,21,33,0.10)] backdrop-blur-xl">
       {showYearEndReview && (
-        <Link to="/contact" className="-mt-3 mb-3 block bg-[#071521] px-4 py-2 text-center text-sm font-semibold leading-5 text-white hover:bg-[#102638] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
-          Year-End Microsoft 365 Review <span aria-hidden="true">·</span> <span className="text-[#ead6a7]">Start with a free 15-minute call</span> <span aria-hidden="true" className="ml-1 text-[#ead6a7]">→</span>
+        <Link to="/contact" className="-mt-3 mb-3 relative isolate block overflow-hidden bg-[#071521] px-4 py-2 text-center text-sm font-semibold leading-5 text-white hover:bg-[#102638] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
+          <style>{`
+            @keyframes nexaBannerSnow {
+              0% { transform: translate3d(0,-14px,0) rotate(0deg); opacity: 0; }
+              15%, 80% { opacity: var(--snow-opacity); }
+              100% { transform: translate3d(10px,48px,0) rotate(65deg); opacity: 0; }
+            }
+            .nexa-banner-flake { animation: nexaBannerSnow var(--snow-duration) linear infinite; animation-delay: var(--snow-delay); }
+            @media (prefers-reduced-motion: reduce) {
+              .nexa-banner-flake { animation: none; opacity: var(--snow-opacity); }
+            }
+          `}</style>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {Array.from({ length: 30 }, (_, i) => (
+              <span
+                key={i}
+                className="nexa-banner-flake absolute leading-none"
+                style={{
+                  left: `${(i * 100 / 30 + 1.2) % 100}%`,
+                  top: `${(i * 17) % 65}%`,
+                  fontSize: `${8 + (i * 7) % 9}px`,
+                  color: i % 3 === 0 ? '#a9d5ed' : '#ffffff',
+                  '--snow-opacity': i % 30 > 10 && i % 30 < 20 ? 0.12 : 0.35 + (i % 3) * 0.08,
+                  '--snow-duration': `${7 + i % 5}s`,
+                  '--snow-delay': `-${(i * 1.7) % 11}s`,
+                } as React.CSSProperties}
+              >❄</span>
+            ))}
+          </span>
+          <span className="relative z-10">
+            Year-End Microsoft 365 Review <span aria-hidden="true">·</span> <span className="text-[#ead6a7]">Start with a free 15-minute call</span> <span aria-hidden="true" className="ml-1 text-[#ead6a7]">→</span>
+          </span>
         </Link>
       )}
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
