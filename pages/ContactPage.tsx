@@ -344,6 +344,10 @@ function Intake({ packageId }: { packageId: Service | '' }) {
               </div>
               <label className="mt-4 block text-sm font-bold text-slate-900">Anything else I should know? <span className="font-normal text-slate-600">(optional)</span><textarea name="projectDetails" className={inputClass} rows={3} maxLength={400} placeholder="For example: we need one place for policies across six offices." /></label>
               <p className="mt-4 text-sm text-slate-700" aria-live="polite">{selected?.price ?? 'Choose a service to see its starting price.'}</p>
+              <p className="mt-4 text-sm leading-5 text-slate-600">
+                <strong className="font-semibold">For project inquiries only.</strong>{' '}
+                We welcome organizations seeking Microsoft 365, SharePoint, and Power Automate consulting. Please refrain from submitting sales pitches, paid media opportunities, or promotional offers.
+              </p>
               <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-3 font-bold text-white transition-colors hover:from-[#4f5fb0] hover:to-[#c850c0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-60 sm:w-auto">Prepare inquiry email</button>
               <button type="button" onClick={emailInstead} className="mt-4 block w-fit rounded text-sm font-semibold text-blue-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Email your inquiry instead</button>
 
