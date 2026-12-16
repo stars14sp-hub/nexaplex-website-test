@@ -5,8 +5,8 @@ import { join } from 'node:path';
 const origin = 'https://nexaplexwebhub.com';
 const prefix = '/nexaplex-website-test/production-preview';
 const target = 'dist/production-preview';
-const pinned = '/assets/index-D7YiUlJE-no-email-v1.js';
-const digest = '12e93c3cf15719fcdebe7ca934e141b331218691161959ef37ad9e59fdce1b3d';
+const pinned = '/assets/index-D6DmeKV4.js';
+const digest = '8052a00d7a4283d7a91bb87c55ab4988e1b65c3b6d76a3cd05d82cc53b35a11f';
 async function read(path) {
   const res = await fetch(origin + path, {signal: AbortSignal.timeout(15000)});
   if (!res.ok) throw new Error('Snapshot download returned ' + res.status + ': ' + path);
@@ -16,17 +16,15 @@ function once(source, old, next) {
   if (source.split(old).length !== 2) throw new Error('Snapshot anchor changed: ' + old);
   return source.replace(old, () => next);
 }
-const live = await read('/');
-const current = live.match(/<script\b[^>]*\bsrc=["'](\/assets\/index-[\w.-]+\.js)["']/)?.[1];
-const js = await read(current || pinned);
-console.log("Snapshot source", current || pinned, createHash("sha256").update(js).digest("hex"));
-console.log("Contact submit anchor", js.match(/\w+\.jsx\("button",\{type:"submit",className:"mt-5 w-full rounded-xl/)?.[0]);
-console.log("Router anchor", js.match(/.{0,55}basename:\w,children:.{0,30}/g)?.slice(-2));
+const [live, js] = await Promise.all([read('/'), read(pinned)]);
 if (createHash('sha256').update(js).digest('hex') !== digest) throw new Error('Live bundle differs from the verified snapshot.');
 let bundle = once(js, 'const a="/".replace(/\\/$/,"")||"/";return y.jsx(SY,{basename:a', 'const a=' + JSON.stringify(prefix) + ';return y.jsx(SY,{basename:a');
 bundle = once(bundle, 'fetch("/api/inquiries",', 'globalThis.__nexaMockInquiry("/api/inquiries",');
 bundle = once(bundle, 'p.title.includes("15-minute fit call")&&y.jsx("a",{href:VY', 'y.jsx("a",{href:' + JSON.stringify(prefix + '/book/'));
 bundle = once(bundle, 'will review your inquiry and get back to you.', 'will review your inquiry and get back to you. Booking a call is optional.');
+const submit = 'y.jsx("button",{type:"submit",className:"mt-5 w-full rounded-xl';
+const notice = 'y.jsxs("p",{className:"mt-4 text-sm leading-5 text-slate-600",children:[y.jsx("strong",{className:"font-semibold",children:"For project inquiries only."})," We welcome organizations seeking Microsoft 365, SharePoint, and Power Automate consulting. Please refrain from submitting sales pitches, paid media opportunities, or promotional offers."]})';
+bundle = once(bundle, submit, notice + ',' + submit);
 bundle = bundle.replaceAll('href:"/book"', 'href:' + JSON.stringify(prefix + '/book/'));
 bundle = bundle.replaceAll('index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', 'noindex,nofollow,noarchive');
 bundle = bundle.replace(/(["'\x60])\/(images|assets)\//g, '$1' + origin + '/$2/');
