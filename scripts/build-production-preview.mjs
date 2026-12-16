@@ -16,7 +16,12 @@ function once(source, old, next) {
   if (source.split(old).length !== 2) throw new Error('Snapshot anchor changed: ' + old);
   return source.replace(old, () => next);
 }
-const [live, js] = await Promise.all([read('/'), read(pinned)]);
+const live = await read('/');
+const current = live.match(/<script\b[^>]*\bsrc=["'](\/assets\/index-[\w.-]+\.js)["']/)?.[1];
+const js = await read(current || pinned);
+console.log("Snapshot source", current || pinned, createHash("sha256").update(js).digest("hex"));
+console.log("Contact submit anchor", js.match(/\w+\.jsx\("button",\{type:"submit",className:"mt-5 w-full rounded-xl/)?.[0]);
+console.log("Router anchor", js.match(/.{0,55}basename:\w,children:.{0,30}/g)?.slice(-2));
 if (createHash('sha256').update(js).digest('hex') !== digest) throw new Error('Live bundle differs from the verified snapshot.');
 let bundle = once(js, 'const a="/".replace(/\\/$/,"")||"/";return y.jsx(SY,{basename:a', 'const a=' + JSON.stringify(prefix) + ';return y.jsx(SY,{basename:a');
 bundle = once(bundle, 'fetch("/api/inquiries",', 'globalThis.__nexaMockInquiry("/api/inquiries",');
