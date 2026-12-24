@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexaPlex | Homepage size preview</title>
+<style>body{background:#eaf0f5;color:#112837;font:16px system-ui;margin:0}header{padding:12px;text-align:center}button{border:0;border-radius:8px;margin:3px;padding:10px;background:white;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#112837;color:white}iframe{display:block;border:none;margin:auto;height:90vh}main{overflow:auto}</style>
+<header><strong>Homepage preview</strong> <span></span><div role="status">Checking layout…</div></header><main><iframe width="390" title="Homepage at selected width"></iframe></main>
+<script>
+const frame=document.querySelector('iframe'),statusLine=document.querySelector('[role=status]');
+const widths=[320,390,768,1024,1099,1100,1280];
+function choose(w){
+ frame.width=w;
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value==w));
+}
+for(const w of widths){
+ const b=document.createElement('button'); b.value=w;b.textContent=w+' px';b.onclick=()=>choose(w);document.querySelector('header span').append(b);
+}
+frame.onload=async()=>{
+ const d=frame.contentDocument;
+ if(!d?.querySelector('.ny-frame')) return;
+ await d.fonts.ready;
+ const issues=[];
+ for(const w of widths){
+  choose(w);
+  await new Promise(requestAnimationFrame);
+  const box=s=>d.querySelector(s).getBoundingClientRect();
+  const photo=box('.ny-frame'),badge=box('.ny-badge'),heading=box('.ny-grid h1');
+  const collision=[...d.querySelectorAll('.ny-grid :is(h1,p,a,span)')].some(el=>{
+   if(el.closest('.ny-frame'))return false;
+   const r=el.getBoundingClientRect();
+   return r.width && r.height && r.right>photo.left && r.left<photo.right && r.bottom>photo.top && r.top<photo.bottom;
+  });
+  if(collision||!photo.width||photo.left<0||photo.right>w||badge.right>photo.right||heading.right>w||d.documentElement.scrollWidth>w)issues.push(w);
+ }
+ choose(390);
+ statusLine.textContent=issues.length?'Check widths '+issues.join(', '):'Text and images fit at all seven widths.';
+};
+frame.src='./production-preview/?hero=carousel&v=wide2';
+</script></html>
