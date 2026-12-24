@@ -54,11 +54,11 @@ const Navbar: React.FC = () => {
                   '--snow-duration': `${7 + i % 5}s`,
                   '--snow-delay': `-${(i * 1.7) % 11}s`,
                 } as React.CSSProperties}
-              >❄</span>
+              >✦</span>
             ))}
           </span>
           <span className="relative z-10">
-            Year-End Microsoft 365 Review <span aria-hidden="true">·</span> <span className="text-[#ead6a7]">Start with a free 15-minute call</span> <span aria-hidden="true" className="ml-1 text-[#ead6a7]">→</span>
+            2027 Microsoft 365 Review <span aria-hidden="true">·</span> <span className="text-[#ead6a7]">Book a free 15-minute call</span> <span aria-hidden="true" className="ml-1 text-[#ead6a7]">→</span>
           </span>
         </Link>
       )}

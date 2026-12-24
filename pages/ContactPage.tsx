@@ -111,18 +111,18 @@ function Intake({ packageId }: { packageId: Service | '' }) {
                   '--snow-opacity': i % 4 === 0 ? 0.25 : 0.12,
                   '--snow-duration': `${12 + i % 7}s`,
                   '--snow-delay': `-${(i * 2.3) % 17}s`,
-                } as React.CSSProperties}>❄</span>
+                } as React.CSSProperties}>✦</span>
               ))}
             </span>
             <div className="relative z-10 max-w-2xl">
-              <p className="mb-3 text-sm font-bold tracking-wide text-[#ead6a7]">Year-End Microsoft 365 Review</p>
-              <h2 id="year-end-review-title" className="mb-4 text-3xl font-bold leading-tight sm:text-4xl">Start January knowing what to fix first.</h2>
-              <p className="mb-4 leading-relaxed text-slate-200">Approvals stuck in email? Documents hard to find? Get a focused review of one SharePoint site or workflow and a short action plan with three prioritized improvements.</p>
-              <p className="text-sm leading-relaxed text-slate-300">The review is a paid service. Start with a free 15-minute call to discuss your goals. We’ll agree on the review’s scope and fee before work begins.</p>
+              <p className="mb-3 text-sm font-bold tracking-wide text-[#ead6a7]">2027 Microsoft 365 Review</p>
+              <h2 id="year-end-review-title" className="mb-4 text-3xl font-bold leading-tight sm:text-4xl">Start 2027 with a clear plan for SharePoint.</h2>
+              <p className="mb-4 leading-relaxed text-slate-200">Are approvals stuck in email or documents hard to find? I’ll review one SharePoint site or workflow and give you three practical improvements, ranked by priority.</p>
+              <p className="text-sm leading-relaxed text-slate-300">The review is a paid service. Book a free 15-minute call to discuss your goals. We’ll agree on the review’s scope and fee before work begins.</p>
             </div>
             <div className="relative z-10 mt-6 text-center lg:mt-0 lg:shrink-0">
               <a href="https://outlook.office.com/bookwithme/user/476d6b0ef7b1437393a63c08dd37e97f@nexaplexwebhub.com/meetingtype/gvU-45cccEux3i7eDDbA_g2?anonymous&amp;ismsaljsauthenabled&amp;ep=mLinkFromTile" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#ead6a7] px-6 py-3 text-center text-sm font-bold text-[#071521] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Book a Free 15-Minute Call</a>
-              <p className="mt-3 text-center text-sm text-slate-300">Book by December 31, 2026</p>
+              <p className="mt-3 text-center text-sm text-slate-300">Now booking for January 2027</p>
             </div>
           </section>
         )}
