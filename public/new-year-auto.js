@@ -98,7 +98,8 @@
     sky=document.createElement('canvas');
     sky.setAttribute('aria-hidden','true');
     sky.className='sparkles';
-    const scale=Math.min(1.5,devicePixelRatio||1);
+    const scale=Math.min(1.5,devicePixelRatio||1,Math.sqrt(3200000/(w*h)));
+    // Cap the drawing buffer on large or high-density monitors.
     sky.width=w*scale; sky.height=h*scale;
     const c=sky.getContext('2d');
     if(!c)return clearSky();
