@@ -18,19 +18,30 @@
     if(!grid || !section)return false;
     const style=document.createElement('style');
     style.textContent=`
-      .ny-grid{display:grid;align-items:center;gap:34px}
-      .ny-frame{width:100%;min-width:0;max-width:640px;justify-self:center;overflow:hidden;border:1px solid #d6b878;border-radius:32px;background:#0b2133;box-shadow:0 25px 60px #0004}
-      .ny-pictures{position:relative;aspect-ratio:4/3;overflow:hidden;background:#122b40;touch-action:pan-y pinch-zoom}
-      .ny-pictures img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .65s ease}
+      .ny-grid.ny-grid {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:32px;max-width:1440px}
+      .ny-grid>*{min-width:0}
+      .ny-grid h1,.ny-grid p,.ny-grid a,.ny-grid span{overflow-wrap:anywhere;white-space:normal}
+      .ny-grid h1{font-size:clamp(2rem,6vw,3.6rem);text-wrap:balance}
+      .ny-grid a{min-width:0}
+      .ny-frame{position:relative;width:100%;min-width:0;max-width:740px;justify-self:center;overflow:hidden;border:2px solid #d6b878;border-radius:clamp(22px,3.4vw,52px);background:#0b2133;box-shadow:0 25px 60px #0004;container-type:inline-size}
+      .ny-pictures{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:pan-y pinch-zoom}
+      .ny-pictures img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .65s ease;user-select:none}
       .ny-pictures img[aria-hidden=true]{opacity:0}
-      .ny-bar{display:flex;align-items:center;padding:12px 15px 12px 23px;gap:5px;color:white}
-      .ny-bar strong{font-size:clamp(14px,1.2vw,18px);line-height:1.2;flex:1}
-      .ny-bar small{display:block;color:#e7c886;letter-spacing:.15em;font:600 11px/1.8 system-ui;margin-bottom:2px}
-      .ny-bar button{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid #ffffff42;border-radius:50%;color:#fff;background:#ffffff08}
+      .ny-frame .ny-badge{position:absolute;top:4%;left:4%;display:flex;align-items:center;gap:2cqw;border-radius:3.5cqw;padding:1.7cqw 2.6cqw;background:#fff;box-shadow:0 6px 20px #07152133;pointer-events:none}
+      .ny-badge>span:first-child{width:6.2cqw;height:6.2cqw;border-radius:1.8cqw}
+      .ny-badge svg{width:3.7cqw;height:3.7cqw}
+      .ny-badge>span:last-child>span{font-size:clamp(8px,1.72cqw,13px);line-height:1.25;letter-spacing:.105em;margin:0}
+      .ny-badge>span:last-child>span+span{font-size:clamp(7px,1.45cqw,11px);margin-top:.45cqw}
+      .ny-bar{position:absolute;bottom:4%;right:4%}
+      .ny-bar button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff99;border-radius:50%;color:#fff;background:#071521cd;box-shadow:0 2px 10px #0002}
       .ny-bar button:hover,.ny-bar button:focus-visible{background:#e7c886;color:#071521}
       .ny-bar button:focus-visible{outline:2px solid white;outline-offset:1px}
-      @media(min-width:1024px){.ny-grid{grid-template-columns:1.03fr 1fr}.ny-grid h1{font-size:clamp(50px,4.25vw,65px)}}
-      @media(max-width:520px){.ny-frame{border-radius:22px}.ny-bar{padding:10px 8px 10px 14px;gap:3px}}
+      @media(min-width:1100px){
+        .ny-grid.ny-grid{grid-template-columns:minmax(0,47fr) minmax(0,53fr);gap:clamp(36px,3vw,52px)}
+        .ny-grid h1{font-size:clamp(45px,4.05vw,64px)}
+      }
+      @media(max-width:1099px){.ny-grid.ny-grid{max-width:800px}.ny-grid>div:first-child{max-width:100%}}
+      @media(max-width:420px){.ny-grid h1{font-size:clamp(1.8rem,8.6vw,2.25rem)}}
       @media(prefers-reduced-motion:reduce){.ny-pictures img{transition:none}}
     `;
     const frame=document.createElement('div');
@@ -38,8 +49,10 @@
     frame.setAttribute('role','region');
     frame.setAttribute('aria-roledescription','carousel');
     frame.setAttribute('aria-label','Microsoft 365 services');
-    frame.innerHTML='<div class="ny-pictures"></div><div class="ny-bar"><strong></strong></div>';
-    const pictures=frame.firstChild,bar=frame.lastChild,label=bar.firstChild;
+    frame.innerHTML='<div class="ny-pictures"></div><div class="ny-bar"></div>';
+    const pictures=frame.firstChild,bar=frame.lastChild;
+    const badge=old.querySelector('.premium-system-visual > div')?.cloneNode(true);
+    if(badge){badge.classList.add('ny-badge');frame.append(badge)}
     const images=slides.map(([id,name,alt],i)=>{
       const img=new Image(1448,1086);
       img.alt=alt; img.fetchPriority=i?'low':'high';
@@ -61,10 +74,7 @@
       return btn;
     }
     const icon=d=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>';
-    const toggle=button('Pause slideshow',()=>{playing=!playing;refresh()});
-    const prev=button('Previous image',()=>move(-1,true));
-    const next=button('Next image',()=>move(1,true));
-    prev.innerHTML=icon('M15 5l-7 7 7 7');next.innerHTML=icon('M9 5l7 7-7 7');
+    const toggle=button('Pause slideshow',()=>{playing=!playing;hover=false;refresh()});
     function schedule(){
       clearTimeout(timer);
       if(playing&&!hover&&visible&&!document.hidden)timer=setTimeout(()=>move(1,false),7000);
@@ -73,8 +83,6 @@
       const name=playing?'Pause slideshow':'Play slideshow';
       toggle.title=name;toggle.setAttribute('aria-label',name);
       toggle.innerHTML=icon(playing?'M9 5v14M15 5v14':'M6 4v16l13-8z');
-      label.setAttribute('aria-live',playing?'off':'polite');
-      label.innerHTML='<small>0'+(index+1)+' / 03</small>'+slides[index][1];
       images.forEach((img,i)=>img.setAttribute('aria-hidden',String(index!==i)));
       schedule();
     }
@@ -88,9 +96,10 @@
       if(ticket!==serial||!frame.isConnected)return;
       index=target;refresh();
     }
-    frame.onmouseenter=()=>{hover=true;schedule()};
+    frame.onmouseenter=()=>{hover=matchMedia('(hover:hover)').matches;schedule()};
     frame.onmouseleave=()=>{hover=false;schedule()};
-    frame.onfocusin=e=>{if(e.target.matches(':focus-visible')&&playing){playing=false;refresh()}};
+    frame.onfocusin=()=>{hover=true;schedule()};
+    frame.onfocusout=()=>{hover=false;schedule()};
     frame.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1,true)}};
     let x;
     pictures.onpointerdown=e=>{x=e.clientX;pictures.setPointerCapture(e.pointerId)};
