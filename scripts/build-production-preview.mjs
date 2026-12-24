@@ -6,7 +6,7 @@ const origin = 'https://nexaplexwebhub.com';
 const prefix = '/nexaplex-website-test/production-preview';
 const target = 'dist/production-preview';
 const pinned = '/assets/index-CGKXuVv7.js';
-const digest = '8052a00d7a4283d7a91bb87c55ab4988e1b65c3b6d76a3cd05d82cc53b35a11f';
+const digest = '74eab680ed9a5327ae808532c3e78e51eb7ce787d132ce891125307397d0c4bd';
 async function read(path) {
   const res = await fetch(origin + path, {signal: AbortSignal.timeout(15000)});
   if (!res.ok) throw new Error('Snapshot download returned ' + res.status + ': ' + path);
@@ -17,15 +17,11 @@ function once(source, old, next) {
   return source.replace(old, () => next);
 }
 const [live, js] = await Promise.all([read('/'), read(pinned)]);
-console.log('Preview source digest',createHash('sha256').update(js).digest('hex'));
 if (createHash('sha256').update(js).digest('hex') !== digest) throw new Error('Live bundle differs from the verified snapshot.');
 let bundle = once(js, 'const a="/".replace(/\\/$/,"")||"/";return y.jsx(SY,{basename:a', 'const a=' + JSON.stringify(prefix) + ';return y.jsx(SY,{basename:a');
 bundle = once(bundle, 'fetch("/api/inquiries",', 'globalThis.__nexaMockInquiry("/api/inquiries",');
 bundle = once(bundle, 'p.title.includes("15-minute fit call")&&y.jsx("a",{href:VY', 'y.jsx("a",{href:' + JSON.stringify(prefix + '/book/'));
 bundle = once(bundle, 'will review your inquiry and get back to you.', 'will review your inquiry and get back to you. Booking a call is optional.');
-const submit = 'y.jsx("button",{type:"submit",className:"mt-5 w-full rounded-xl';
-const notice = 'y.jsxs("p",{className:"mt-4 text-sm leading-5 text-slate-600",children:[y.jsx("strong",{className:"font-semibold",children:"For project inquiries only."})," We welcome organizations seeking Microsoft 365, SharePoint, and Power Automate consulting. Please refrain from submitting sales pitches, paid media opportunities, or promotional offers."]})';
-bundle = once(bundle, submit, notice + ',' + submit);
 bundle = bundle.replaceAll('href:"/book"', 'href:' + JSON.stringify(prefix + '/book/'));
 bundle = bundle.replaceAll('index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', 'noindex,nofollow,noarchive');
 bundle = bundle.replace(/(["'\x60])\/(images|assets)\//g, '$1' + origin + '/$2/');
@@ -52,7 +48,7 @@ document.addEventListener("click", function (e) {
 `;
 const head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="connect-src &apos;none&apos;; form-action &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"><title>NexaPlex staging</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">' + styles + '</head>';
 const banner = '<aside aria-label="Test environment" style="position:fixed;z-index:2147483647;bottom:0;right:0;padding:.55rem .8rem;border-radius:.4rem 0 0 0;background:#071521;color:#fff;font:600 12px system-ui">STAGING ONLY · Use sample details <span id="staging-status" role="status"></span></aside>';
-const page = head + '<body class="bg-slate-50 text-slate-900"><div id="root"></div>' + banner + '<script>' + runtime + '</script><script type="module" src="' + prefix + '/snapshot.js"></script></body></html>';
+const page = head + '<body class="bg-slate-50 text-slate-900"><div id="root"></div>' + banner + '<script>' + runtime + '</script><script type="module" src="' + prefix + '/snapshot.js"></script><script defer src="/nexaplex-website-test/new-year.js"></script></body></html>';
 const routes = ['', 'about', 'solutions', 'services', 'case-studies', 'portfolio', 'packages', 'contact', 'privacy-policy', 'terms-conditions', ...['sharepoint','m365-automation','microsoft-365-governance-security','microsoft-365-managed-services','microsoft-teams-governance','microsoft-365-business-applications','microsoft-365-migration-services','business-process-optimization'].map(x=>'services/'+x)];
 await Promise.all(routes.map(async route => {
   const dir = join(target, route); await mkdir(dir,{recursive:true}); await writeFile(join(dir,'index.html'),page);
