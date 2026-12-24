@@ -11,14 +11,12 @@
       button {pointer-events:auto;cursor:pointer;display:block;position:relative;background:none;border:0;padding:0;color:inherit;font:inherit;touch-action:manipulation}
       button:focus-visible {outline:3px solid #1175d8;outline-offset:4px}
       .scene {filter:drop-shadow(0 12px 14px #05183238)}
-      .globe {margin:auto;width:100%;border-radius:50% 50% 25% 25%}
+      .globe {position:relative;margin:auto;width:100%;border-radius:50% 50% 25% 25%}
       img {display:block;width:100%;height:auto;user-select:none}
       canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-      .actions {display:flex;justify-content:center;align-items:center;gap:9px;margin-top:10px}
+      .actions {position:absolute;top:0;right:0}
       .actions button {border-radius:32px;box-shadow:0 3px 14px #071c3626;min-height:44px}
       .close {width:44px;background:white;color:#10233f;font:24px/1 system-ui}
-      .shake {display:flex;align-items:center;gap:9px;background:#0a203d;color:#fff9ea;padding:0 18px;border:1px solid #e6bf77}
-      .shake span {font-size:21px;color:#ffe1a8}
       .actions button:hover {box-shadow:0 0 0 2px #dfb36b}
       @media(max-width:850px) { :host {width:min(290px,76vw,46dvh);right:calc(50% - min(145px,38vw,23dvh))} }
       @media(max-height:490px) { :host {width:210px;right:10px;bottom:36px} .globe{width:min(210px,52dvh)} }
@@ -26,12 +24,11 @@
       @keyframes arrive {from {opacity:0;translate:0 16px} to {opacity:1;translate:0 0}}
     </style>
     <div class="scene">
-      <button class="globe" aria-label="Happy New Year 2027 from NexaPlex. Shake the snow globe">
+      <div class="globe">
         <img alt="" width="1254" height="1254" draggable="false"><canvas width="800" height="800" aria-hidden="true"></canvas>
-      </button>
+      </div>
       <div class="actions">
         <button class="close" aria-label="Close New Year greeting">×</button>
-        <button class="shake"><span aria-hidden="true">❄</span>Shake the globe</button>
       </div>
     </div>`;
   const image = root.querySelector('img');
@@ -40,7 +37,7 @@
   const ctx = root.querySelector('canvas').getContext('2d');
   const listeners = new AbortController();
   const options = {signal:listeners.signal};
-  let frame, last, start, animation;
+  let frame, last, start, animation, timer;
   const random = Math.random;
   const flakes = Array.from({length:165},() => ({
     x:90+610*random(),y:600*random(),z:random(),phase:random()*6.28,vx:0,vy:0
@@ -83,36 +80,29 @@
     ctx.restore();
     frame=requestAnimationFrame(draw);
   }
-  function play(shake) {
-    cancelAnimationFrame(frame);
-    animation?.cancel();
-    if(motion.matches || !ctx){
-      globe.style.filter=globe.style.filter?'':'brightness(1.12)';
-      return;
-    }
-    if(shake){
-      animation=globe.animate([0,-4,4,-3,2,-1,0].map(a=>({transform:'rotate('+a+'deg)'})),{duration:600,easing:'ease-in-out'});
-      for(const p of flakes){p.vx=(random()-.5)*820;p.vy=-180-random()*820}
-    }
+  function celebrate() {
+    if(motion.matches || !ctx) return;
+    animation=globe.animate([0,-2.8,2.5,-1.7,1,-.45,0].map(a=>({transform:'rotate('+a+'deg)'})),{duration:780,easing:'ease-in-out'});
+    for(const p of flakes){p.vx=(random()-.5)*820;p.vy=-180-random()*820}
     start=last=performance.now();
     frame=requestAnimationFrame(draw);
   }
   function close(){
     listeners.abort();
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
     animation?.cancel();
     host.remove();
   }
-  globe.onclick=root.querySelector('.shake').onclick=()=>play(true);
   root.querySelector('.close').onclick=close;
   image.onload=()=>{
     if(location.pathname.replace(/\/$/,'')!==home || scrollY>100) return;
     document.body.append(host);
-    if(!motion.matches)play(false);
+    if(!motion.matches) timer=setTimeout(celebrate,600);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')close()},options);
     document.addEventListener('click',e=>{if(!e.composedPath().includes(host))close()},options);
     window.addEventListener('scroll',()=>{if(scrollY>100)close()},options);
     window.addEventListener('popstate',close,options);
   };
-  image.src=new URL('new-year-2027.webp',document.currentScript.src).href;
+  image.src=new URL('new-year-2027.webp?v=2',document.currentScript.src).href;
 })();
