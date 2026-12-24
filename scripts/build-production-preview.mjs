@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const origin = 'https://nexaplexwebhub.com';
 const prefix = '/nexaplex-website-test/production-preview';
 const target = 'dist/production-preview';
-const pinned = '/assets/index-CGKXuVv7.js';
+const pinned = '/assets/index-Dj96sPtW.js';
 const digest = '74eab680ed9a5327ae808532c3e78e51eb7ce787d132ce891125307397d0c4bd';
 async function read(path) {
   const res = await fetch(origin + path, {signal: AbortSignal.timeout(15000)});
@@ -17,6 +17,8 @@ function once(source, old, next) {
   return source.replace(old, () => next);
 }
 const [live, js] = await Promise.all([read('/'), read(pinned)]);
+console.log('Snapshot digest', createHash('sha256').update(js).digest('hex'));
+for(const pattern of [/.{0,66}basename:a,children:.{0,30}/g,/.{0,22}includes\("15-minute fit call"\).{0,48}/g,/.{0,30}2026-12-31T00.{0,70}/g,/.{0,30}get back to you\..{0,24}/g,/.{0,24}fetch\("\/api\/inquiries".{0,18}/g]) console.log('Anchor',js.match(pattern)?.slice(-2));
 if (createHash('sha256').update(js).digest('hex') !== digest) throw new Error('Live bundle differs from the verified snapshot.');
 let bundle = once(js, 'const a="/".replace(/\\/$/,"")||"/";return y.jsx(SY,{basename:a', 'const a=' + JSON.stringify(prefix) + ';return y.jsx(SY,{basename:a');
 bundle = once(bundle, 'fetch("/api/inquiries",', 'globalThis.__nexaMockInquiry("/api/inquiries",');
