@@ -25,7 +25,8 @@ bundle = once(bundle, 'will review your inquiry and get back to you.', 'will rev
 bundle = bundle.replaceAll('href:"/book"', 'href:' + JSON.stringify(prefix + '/book/'));
 bundle = bundle.replaceAll('index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', 'noindex,nofollow,noarchive');
 bundle = bundle.replace(/(["'\x60])\/(images|assets)\//g, '$1' + origin + '/$2/');
-const styles = [...live.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/gi)].map(m => m[0]).join('\n');
+const styles = [...live.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/gi)].map(m => m[0]).join('\n')
+  .replace(/url\(\s*(["']?)\/(images|assets)\//gi, 'url($1' + origin + '/$2/');
 if (styles.length < 1000) throw new Error('Cannot find live styles');
 const runtime = String.raw`
 globalThis.__nexaMockInquiry = async function(path, req) {
@@ -48,7 +49,7 @@ document.addEventListener("click", function (e) {
 `;
 const head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="connect-src &apos;none&apos;; form-action &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"><title>NexaPlex staging</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">' + styles + '</head>';
 const banner = '<aside aria-label="Test environment" style="position:fixed;z-index:2147483647;bottom:0;right:0;padding:.55rem .8rem;border-radius:.4rem 0 0 0;background:#071521;color:#fff;font:600 12px system-ui">STAGING ONLY · Use sample details <span id="staging-status" role="status"></span></aside>';
-const page = head + '<body class="bg-slate-50 text-slate-900"><div id="root"></div>' + banner + '<script>' + runtime + '</script><script type="module" src="' + prefix + '/snapshot.js"></script><script defer src="/nexaplex-website-test/new-year-auto.js?v=sparkle1"></script></body></html>';
+const page = head + '<body class="bg-slate-50 text-slate-900"><div id="root"></div>' + banner + '<script>' + runtime + '</script><script type="module" src="' + prefix + '/snapshot.js"></script><script defer src="/nexaplex-website-test/new-year-auto.js?v=sparkle2"></script></body></html>';
 const routes = ['', 'about', 'solutions', 'services', 'case-studies', 'portfolio', 'packages', 'contact', 'privacy-policy', 'terms-conditions', ...['sharepoint','m365-automation','microsoft-365-governance-security','microsoft-365-managed-services','microsoft-teams-governance','microsoft-365-business-applications','microsoft-365-migration-services','business-process-optimization'].map(x=>'services/'+x)];
 await Promise.all(routes.map(async route => {
   const dir = join(target, route); await mkdir(dir,{recursive:true}); await writeFile(join(dir,'index.html'),page);

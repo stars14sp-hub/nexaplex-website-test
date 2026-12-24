@@ -180,7 +180,7 @@
     document.body.append(host);
     if(!motion.matches) timer=setTimeout(celebrate,600);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')close()},options);
-    document.addEventListener('click',e=>{if(!e.composedPath().includes(host))close()},options);
+    document.addEventListener('click',e=>{if(e.target.closest?.('a[href]'))close()},options);
     window.addEventListener('scroll',()=>{if(scrollY>100)close()},options);
     window.addEventListener('popstate',close,options);
   };
