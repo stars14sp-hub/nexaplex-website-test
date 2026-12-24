@@ -1,5 +1,6 @@
 // Staging only. Run on a fresh homepage visit, outside the React root.
 (() => {
+  if (new URLSearchParams(location.search).has('hero')) return;
   const home = location.pathname.replace(/\/$/, '');
   if (!/^\/nexaplex-website-test(\/production-preview)?$/.test(home) || location.hash) return;
   const host = document.createElement('aside');
