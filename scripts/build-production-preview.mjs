@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const origin = 'https://nexaplexwebhub.com';
 const prefix = '/nexaplex-website-test/production-preview';
 const target = 'dist/production-preview';
-const pinned = '/assets/index-D6DmeKV4.js';
+const pinned = '/assets/index-CGKXuVv7.js';
 const digest = '8052a00d7a4283d7a91bb87c55ab4988e1b65c3b6d76a3cd05d82cc53b35a11f';
 async function read(path) {
   const res = await fetch(origin + path, {signal: AbortSignal.timeout(15000)});
@@ -17,6 +17,7 @@ function once(source, old, next) {
   return source.replace(old, () => next);
 }
 const [live, js] = await Promise.all([read('/'), read(pinned)]);
+console.log('Preview source digest',createHash('sha256').update(js).digest('hex'));
 if (createHash('sha256').update(js).digest('hex') !== digest) throw new Error('Live bundle differs from the verified snapshot.');
 let bundle = once(js, 'const a="/".replace(/\\/$/,"")||"/";return y.jsx(SY,{basename:a', 'const a=' + JSON.stringify(prefix) + ';return y.jsx(SY,{basename:a');
 bundle = once(bundle, 'fetch("/api/inquiries",', 'globalThis.__nexaMockInquiry("/api/inquiries",');
